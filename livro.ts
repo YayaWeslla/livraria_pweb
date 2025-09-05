@@ -14,18 +14,14 @@ interface ILivraria {
     isbn: string;
     autor: string;
     editora: string;
-    estoque: boolean;
+    estoque: number;
     preco: number;
 
     //Métodos
     //exibir dados do livro
     exibirDadosLivro(): void;
-    //adicionar livros no estoque
-    adicionarLivrosEstoque(): void;
-    //excluir livros do estoque
-    excluirLivrosEstoque(): void;
-    //vender livros
-    venderLivros(): void;
+    //atualizar a quantidade de livros do estoque
+    atualizarEstoque(quantidadeLivros: number): void;
 }
 
 class LivroFisico implements ILivraria {
@@ -34,10 +30,10 @@ class LivroFisico implements ILivraria {
     isbn: string;
     autor: string;
     editora: string;
-    estoque: boolean;
+    estoque: number;
     preco: number;
 
-    constructor(titulo: string, ano: number, isbn: string, autor: string, editora: string, estoque: boolean, preco: number){
+    constructor(titulo: string, ano: number, isbn: string, autor: string, editora: string, estoque: number, preco: number){
         this.titulo = titulo;
         this.ano = ano;
         this.isbn = isbn;
@@ -46,18 +42,19 @@ class LivroFisico implements ILivraria {
         this.estoque = estoque;
         this.preco = preco;
     }
+    atualizarEstoque(quantidadeLivros: number): void {
+        this.estoque += quantidadeLivros;
+    }
 
     exibirDadosLivro(): void {
-        throw new Error("Method not implemented.");
-    }
-    adicionarLivrosEstoque(): void {
-        throw new Error("Method not implemented.");
-    }
-    excluirLivrosEstoque(): void {
-        throw new Error("Method not implemented.");
-    }
-    venderLivros(): void {
-        throw new Error("Method not implemented.");
+        console.log(`\nDados do livro físico:`);
+        console.log(`Título: ${this.titulo}`);
+        console.log(`Ano: ${this.ano}`);
+        console.log(`ISBN: ${this.isbn}`);
+        console.log(`Autor: ${this.autor}`);
+        console.log(`Editora: ${this.editora}`);
+        console.log(`Quantidade no estoque: ${this.estoque}`);
+        console.log(`Preço: R$ ${this.preco}`);
     }
 
 }
@@ -68,11 +65,11 @@ class EBook implements ILivraria {
     isbn: string;
     autor: string;
     editora: string;
-    estoque: boolean;
+    estoque: number;
     preco: number;
     private tamanhoArquivo: number;
 
-    constructor(titulo: string, ano: number, isbn: string, autor: string, editora: string, estoque: boolean, preco: number, tamanhoArquivo: number){
+    constructor(titulo: string, ano: number, isbn: string, autor: string, editora: string, estoque: number, preco: number, tamanhoArquivo: number){
         this.titulo = titulo;
         this.ano = ano;
         this.isbn = isbn;
@@ -82,28 +79,66 @@ class EBook implements ILivraria {
         this.preco = preco;
         this.tamanhoArquivo = tamanhoArquivo;
     }
+    atualizarEstoque(quantidadeLivros: number): void {
+        this.estoque += quantidadeLivros;
+    }
 
     exibirDadosLivro(): void {
-        throw new Error("Method not implemented.");
-    }
-    adicionarLivrosEstoque(): void {
-        throw new Error("Method not implemented.");
-    }
-    excluirLivrosEstoque(): void {
-        throw new Error("Method not implemented.");
-    }
-    venderLivros(): void {
-        throw new Error("Method not implemented.");
+        console.log(`\nDados do e-book:`);
+        console.log(`Título: ${this.titulo}`);
+        console.log(`Ano: ${this.ano}`);
+        console.log(`ISBN: ${this.isbn}`);
+        console.log(`Autor: ${this.autor}`);
+        console.log(`Editora: ${this.editora}`);
+        console.log(`Quantidade no estoque: ${this.estoque}`);
+        console.log(`Preço: R$ ${this.preco}`);
+        console.log(`Tamanho do arquivo: ${this.tamanhoArquivo}mb`);
     }
 
 }
 
 class GerenciaLivraria {
     private livros: ILivraria[] = []
+
     addLivro(livro:ILivraria){
         this.livros.push(livro)
     }
+
+    exluirLivro(isbn: string): void{
+        this.livros = this.livros.filter(livro => livro.isbn !== isbn);
+        console.log(`\nLivro de ISBN ${isbn} excluído!`);
+    }
+
+    venderLivros(isbn: string): void {
+        const livros = this.livros.find(livro => livro.isbn == isbn);
+        if(livros && livros.estoque > 0){
+            livros.atualizarEstoque(-1);
+            console.log(`\nVenda do livro ${livros.titulo} concluída!`);
+        } else {
+            console.log(`\nLivro de ISBN ${isbn} indisponível!`);
+        }
+    }
+
+    livrosNoEstoque(): void{
+        console.log(`\nLivros disponíveis:`);
+        this.livros.forEach(livro => livro.exibirDadosLivro());
+    }
 }
 
-const livro1 = new LivroFisico("Harry Potter", 2007, "1-1", "J.W", "Rocco", true, 50);
-const ebook1 = new EBook("Harry Potter", 2007, "1-1", "J.W", "Rocco", true, 35, 500);
+const livraria = new GerenciaLivraria();
+
+const livro1 = new LivroFisico("Harry Potter", 2007, "1-1", "J.W", "Rocco", 5, 50);
+const livro2 = new LivroFisico("Jogos Vorazes", 2008, "1-3", "Suzanne Collins", "Rocco", 3, 40);
+const ebook1 = new EBook("Harry Potter", 2007, "1-2", "J.W", "Rocco", 4, 35, 500);
+const ebook2 = new EBook("Jogos Vorazes", 2008, "1-4", "Suzanne Collins", "Rocco", 6, 20, 400);
+
+livraria.addLivro(livro1);
+livraria.addLivro(livro2);
+livraria.addLivro(ebook1);
+livraria.addLivro(ebook2);
+
+livraria.livrosNoEstoque();
+livraria.exluirLivro("1-4");
+livraria.venderLivros("1-1");
+livraria.venderLivros("1-7");
+livraria.livrosNoEstoque();
